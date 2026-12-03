@@ -40,9 +40,9 @@ sealed record MinusExpression(Expression Right) : Expression
 	internal override object Evaluate(Interpreter.Interpreter interpreter, int currentBasicLine)
 	{
 		var op = interpreter.EvaluateExpression(Right, currentBasicLine);
-		if (CoerceToType(op, currentBasicLine, interpreter.StateManager) is float fv)
-			return -fv;
-		throw new TypeMismatchError("Numeric operand for unary minus.", currentBasicLine);
+		return CoerceToType(op, currentBasicLine, interpreter.StateManager) is float fv
+			? (object)-fv
+			: throw new TypeMismatchError("Numeric operand for unary minus.", currentBasicLine);
 	}
 }
 

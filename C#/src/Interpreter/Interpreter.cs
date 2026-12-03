@@ -1,13 +1,13 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Data;
-using System.Globalization;
 using VintageBasic.Parsing;
 using VintageBasic.Runtime;
 using VintageBasic.Runtime.Errors;
 using VintageBasic.Syntax;
 
 namespace VintageBasic.Interpreter;
+
 sealed class Interpreter(RuntimeContext context)
 {
 	internal readonly InterpreterContext _interpreterContext = new(context);
@@ -145,9 +145,7 @@ sealed class Interpreter(RuntimeContext context)
 		float Div()
 		{
 			var divisor = cV2.AsFloat(currentBasicLine);
-			if (divisor == 0.0f)
-				throw new DivisionByZeroError(currentBasicLine);
-			return cV1.AsFloat(currentBasicLine) / divisor;
+			return divisor == 0.0f ? throw new DivisionByZeroError(currentBasicLine) : cV1.AsFloat(currentBasicLine) / divisor;
 		}
 		float Comparison()
 		{
@@ -222,7 +220,7 @@ sealed class Interpreter(RuntimeContext context)
 		float BuiltinAsc()
 		{
 			var ascStr = (string)args[0];
-			if (string.IsNullOrEmpty(ascStr))
+			if (String.IsNullOrEmpty(ascStr))
 				throw new InvalidArgumentError("ASC argument is empty", currentBasicLine);
 			return ascStr[0];
 		}
@@ -259,8 +257,11 @@ sealed class Interpreter(RuntimeContext context)
 
 		string BuildinMid()
 		{
-			if (args.Count < 2 || args.Count > 3)
+			if (args.Count is < 2 or > 3)
+			{
 				throw new WrongNumberOfArgumentsError("MID$ expects 2 or 3 args", currentBasicLine);
+			}
+
 			CheckArgTypes(Builtin.Mid, [typeof(string), typeof(float)], [.. args.Take(2)], currentBasicLine);
 			if (args.Count == 3 && !IsNumeric(args[2]))
 				throw new TypeMismatchError("MID$ length arg must be numeric", currentBasicLine);
@@ -327,11 +328,11 @@ sealed class Interpreter(RuntimeContext context)
 		{
 			ThrowIfNotNumericArg0(args, "TAB expects 1 numeric arg", currentBasicLine);
 			int tabCol = args[0].AsInt(currentBasicLine);
-			if (tabCol < 1 || tabCol > 255)
+			if (tabCol is < 1 or > 255)
 				throw new InvalidArgumentError($"TAB col {tabCol} out of range (1-255)", currentBasicLine);
 			int curCol = _interpreterContext.IoManager.OutputColumn + 1;
 			return tabCol > curCol ? new string(' ', tabCol - curCol) : "";
-		}	
+		}
 
 		return builtin switch
 		{

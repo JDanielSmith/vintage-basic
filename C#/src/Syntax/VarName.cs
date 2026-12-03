@@ -1,7 +1,6 @@
 using System.Collections.Frozen;
 using VintageBasic.Parsing;
 using VintageBasic.Runtime;
-using VintageBasic.Runtime.Errors;
 
 namespace VintageBasic.Syntax;
 
@@ -47,8 +46,7 @@ sealed class VarName : IEquatable<VarName>
 	public bool Equals(VarName? other)
 	{
 		if (other is null) return false;
-		if (ReferenceEquals(this, other)) return true;
-		return (GetName() == other.GetName()) && (Type == other.Type);
+		return ReferenceEquals(this, other) || ((GetName() == other.GetName()) && (Type == other.Type));
 	}
 	public override bool Equals(object? obj)
 	{

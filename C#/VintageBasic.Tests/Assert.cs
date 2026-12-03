@@ -9,7 +9,6 @@ static class Assert
 	/// <typeparam name="T">The collection type.</typeparam>
 	/// <param name="collection">The collection.</param>
 	/// <returns>The single item in the collection.</returns>
-	/// exactly one element.</exception>
 	public static T Single<T>(IEnumerable<T> collection)
 	{
 		return collection.Single();
@@ -21,6 +20,7 @@ static class Assert
 	/// <typeparam name="T">The type of the objects to be compared</typeparam>
 	/// <param name="expected">The expected value</param>
 	/// <param name="actual">The value to be compared against</param>
+	/// <param name="floatPrecision">The precision for float comparison</param>
 	public static void Equal<T>(T expected, T actual, int floatPrecision = 0)
 	{
 		MSAssert.AreEqual(expected, actual);
@@ -33,7 +33,6 @@ static class Assert
 	/// <typeparam name="T">The type the object should be</typeparam>
 	/// <param name="object">The object to be evaluated</param>
 	/// <returns>The object, casted to type T when successful</returns>
-	/// <exception cref="IsTypeException">Thrown when the object is not the given type</exception>
 	public static T IsType<T>(object @object)
 	{
 		MSAssert.IsInstanceOfType<T>(@object);

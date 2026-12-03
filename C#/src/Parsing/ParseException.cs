@@ -22,10 +22,6 @@ sealed class ParseException : Exception
 
 	static string FormatMessage(string message, SourcePosition? position)
 	{
-		if (position is not null)
-		{
-			return $"Parse error at {position}: {message}";
-		}
-		return $"Parse error: {message}";
+		return position is not null ? $"Parse error at {position}: {message}" : $"Parse error: {message}";
 	}
 }

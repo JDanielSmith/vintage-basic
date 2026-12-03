@@ -1,6 +1,7 @@
+// Ignore Spelling: Impl
+
 using System.Data;
 using System.Globalization;
-using System.Xml.Linq;
 using VintageBasic.Interpreter;
 using VintageBasic.Parsing;
 using VintageBasic.Runtime;
@@ -10,11 +11,12 @@ namespace VintageBasic.Syntax;
 
 abstract record Statement
 {
-	Interpreter.Interpreter? _interpreter; // Initialized in Execute method
-	protected Interpreter.Interpreter Interpreter => _interpreter!;
+#pragma warning disable IDE0370 // Remove unnecessary suppression
+	protected Interpreter.Interpreter Interpreter { get => field!; private set; }
+#pragma warning restore IDE0370 // Remove unnecessary suppression
 	public void Execute(Interpreter.Interpreter interpreter)
 	{
-		_interpreter = interpreter;
+		Interpreter = interpreter;
 		ExecuteImpl();
 	}
 
@@ -216,7 +218,7 @@ sealed record NextStatement(IEnumerable<VarName> LoopVariables) : Statement
 				SetNextInstruction(JumpTable[index].Label);
 				return;
 			}
-			forLoopStack.Pop();
+			_ =forLoopStack.Pop();
 		}
 	}
 }
@@ -234,7 +236,7 @@ sealed record PrintStatement(IEnumerable<Expression> Expressions) : Statement
 			{
 				s = "-0";
 			}
-			else if (Math.Abs(f) >= 1e-4 && Math.Abs(f) < 1e7 || f == 0.0)
+			else if ((Math.Abs(f) >= 1e-4 && Math.Abs(f) < 1e7) || f == 0.0)
 			{
 				s = f.ToString("0.#######", CultureInfo.InvariantCulture);
 				if (s.Contains('.', StringComparison.OrdinalIgnoreCase))
@@ -251,7 +253,7 @@ sealed record PrintStatement(IEnumerable<Expression> Expressions) : Statement
 		static string PrintInt(int iv)
 		{
 			string s = iv.ToString(CultureInfo.InvariantCulture);
-			return (iv >= 0 && (s.Length > 0 && s[0] != '-') ? " " : "") + s + " ";
+			return (iv >= 0 && s.Length > 0 && s[0] != '-' ? " " : "") + s + " ";
 		}
 		return val switch
 		{
@@ -271,7 +273,7 @@ sealed record PrintStatement(IEnumerable<Expression> Expressions) : Statement
 				int spacesToNextZone = InputOutputManager.ZoneWidth - (currentColumn % InputOutputManager.ZoneWidth);
 				if (currentColumn > 0 && (currentColumn % InputOutputManager.ZoneWidth == 0))
 					spacesToNextZone = InputOutputManager.ZoneWidth;
-				if (spacesToNextZone > 0 && spacesToNextZone <= InputOutputManager.ZoneWidth)
+				if (spacesToNextZone is > 0 and <= InputOutputManager.ZoneWidth)
 					IoManager.PrintString(new String(' ', spacesToNextZone));
 			}
 			else if (expr is EmptyZoneExpression) { /* No space */ }
@@ -282,7 +284,7 @@ sealed record PrintStatement(IEnumerable<Expression> Expressions) : Statement
 				IoManager.PrintString(PrintVal(val));
 			}
 		}
-		if (!Expressions.Any() || !(Expressions.Last().IsPrintSeparator))
+		if (!Expressions.Any() || !Expressions.Last().IsPrintSeparator)
 			IoManager.PrintString("\n");
 	}
 }

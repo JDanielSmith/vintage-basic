@@ -1,5 +1,4 @@
 using VintageBasic.Runtime.Errors;
-using static VintageBasic.Interpreter.RuntimeParsingUtils;
 
 namespace VintageBasic.Runtime;
 

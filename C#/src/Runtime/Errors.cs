@@ -1,4 +1,4 @@
-using VintageBasic.Syntax;
+// Ignore Spelling: Redimensioned Gosub
 
 namespace VintageBasic.Runtime.Errors;
 
@@ -14,14 +14,8 @@ class BasicRuntimeException : Exception
 		LineNumber = lineNumber;
 	}
 
-	static string AppendLinenumber(string message, int? lineNumber)
-	{
-		if (lineNumber.HasValue)
-		{
-			return $"{message} at line {lineNumber.Value}";
-		}
-		return message;
-	}
+	static string AppendLinenumber(string message, int? lineNumber) =>
+		 lineNumber.HasValue ? $"{message} at line {lineNumber.Value}" : message;
 }
 sealed class BadGosubTargetError : BasicRuntimeException
 {

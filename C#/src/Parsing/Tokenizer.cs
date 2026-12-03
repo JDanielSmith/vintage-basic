@@ -1,10 +1,13 @@
+// Ignore Spelling: Tokenize
+
 using System.Collections.Frozen;
 using System.Text;
 using VintageBasic.Syntax; // For ValType, Builtin, BinOp
 
+using TokenPair = (VintageBasic.Syntax.Tagged<VintageBasic.Parsing.Token>, VintageBasic.Syntax.Tagged<VintageBasic.Parsing.Token>?);
+
 namespace VintageBasic.Parsing;
 
-using TokenPair = (Tagged<Token>, Tagged<Token>?);
 
 static class Tokenizer
 {
@@ -100,7 +103,7 @@ file sealed class Implementation(ScannedLine scannedLine)
 			{
 				if (stringEnd + 1 < content.Length && content[stringEnd + 1] == '"') // Escaped quote ""
 				{
-					sb.Append('"');
+					_ = sb.Append('"');
 					stringEnd += 2;
 				}
 				else // End of string
@@ -111,7 +114,7 @@ file sealed class Implementation(ScannedLine scannedLine)
 			}
 			else
 			{
-				sb.Append(content[stringEnd]);
+				_ = sb.Append(content[stringEnd]);
 				stringEnd++;
 			}
 		}
@@ -142,9 +145,7 @@ file sealed class Implementation(ScannedLine scannedLine)
 
 		if (!IsSignChar(content[numEnd])) return false;
 		if (numEnd > currentPositionInContent && IsExponentChar(content[numEnd - 1])) return true;
-		if (numEnd == currentPositionInContent && numEnd + 1 < content.Length && IsDecimalChar(content[numEnd + 1])) return true;
-
-		return false;
+		return numEnd == currentPositionInContent && numEnd + 1 < content.Length && IsDecimalChar(content[numEnd + 1]);
 	}
 
 	Tagged<Token>? PreviousToken;

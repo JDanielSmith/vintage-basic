@@ -25,7 +25,7 @@ static class RuntimeParsingUtils
 				{
 					if (current + 1 < rawContent.Length && rawContent[current + 1] == '"') // Escaped quote ""
 					{
-						builder.Append('"');
+						_ = builder.Append('"');
 						current++;
 					}
 					else // End of quoted string
@@ -36,7 +36,7 @@ static class RuntimeParsingUtils
 				}
 				else
 				{
-					builder.Append(c);
+					_ = builder.Append(c);
 				}
 			}
 			else // Not in quotes
@@ -52,17 +52,17 @@ static class RuntimeParsingUtils
 					{
 						// This case is ambiguous in many BASICs. Let's assume it's an error or part of an unquoted string.
 						// For simplicity, we'll treat it as part of the current unquoted item.
-						builder.Append(c);
+						_ = builder.Append(c);
 					}
 				}
 				else if (c == ',')
 				{
 					yield return builder.ToString().Trim(); // Trim unquoted items
-					builder.Clear();
+					_ = builder.Clear();
 				}
 				else
 				{
-					builder.Append(c);
+					_ =builder.Append(c);
 				}
 			}
 			current++;

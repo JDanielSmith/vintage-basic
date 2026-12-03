@@ -43,7 +43,7 @@ public sealed class ParserTests
 		Assert.IsType<LiteralExpression>(actualLetStmt.Expression);
 		var actualLitX = (LiteralExpression)actualLetStmt.Expression;
 		Assert.IsType<float>(actualLitX.Value);
-		Assert.Equal(expectedLiteral, ((float)actualLitX.Value), 5); // Precision for float comparison
+		Assert.Equal(expectedLiteral, (float)actualLitX.Value, 5); // Precision for float comparison
 	}
 
 	[TestMethod]
@@ -63,7 +63,7 @@ public sealed class ParserTests
 		Assert.Equal(5, printStmtExpressions.Count); // "AGE:", NextZoneExpression, VarExpression(A), EmptyZoneExpression, "!"
 
 		Assert.IsType<LiteralExpression>(printStmtExpressions[0]);
-		Assert.Equal("AGE:", ((string)((LiteralExpression)printStmtExpressions[0]).Value));
+		Assert.Equal("AGE:", (string)((LiteralExpression)printStmtExpressions[0]).Value);
 
 		Assert.IsType<NextZoneExpression>(printStmtExpressions[1]); // Comma results in NextZoneExpression
 
@@ -73,7 +73,7 @@ public sealed class ParserTests
 		Assert.IsType<EmptyZoneExpression>(printStmtExpressions[3]); // Semicolon results in EmptyZoneExpression
 
 		Assert.IsType<LiteralExpression>(printStmtExpressions[4]);
-		Assert.Equal("!", ((string)((LiteralExpression)printStmtExpressions[4]).Value));
+		Assert.Equal("!", (string)((LiteralExpression)printStmtExpressions[4]).Value);
 	}
 }
 

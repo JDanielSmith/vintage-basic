@@ -83,7 +83,7 @@ sealed class Parser
 		var statements = ParseSingleLine_().ToImmutableList();
 
 		if (PeekToken() is EolToken)
-			ConsumeToken<EolToken>();
+			_ =ConsumeToken<EolToken>();
 		else if (PeekToken() is not null)
 			throw new ParseException("Expected End of Line after statements.", CurrentSourcePosition());
 		return new(_lineNumber, statements);
@@ -95,9 +95,9 @@ sealed class Parser
 	// --- Token Helper Methods ---
 	Tagged<Token>? Peek(int offset = 0) => (_currentTokenIndex + offset < _tokens.Count) ? _tokens[_currentTokenIndex + offset] : null;
 	Token? PeekToken(int offset = 0) => Peek(offset)?.Value;
-	SourcePosition CurrentSourcePosition() => Peek()?.Position ?? new(_lineNumber, LastOrDefault(_tokens)?.Position.Column + 1 ?? FirstOrDefault(_tokens)?.Position.Column ?? 1);
+	SourcePosition CurrentSourcePosition() => Peek()?.Position ?? new(_lineNumber, (LastOrDefault(_tokens)?.Position.Column + 1) ?? FirstOrDefault(_tokens)?.Position.Column ?? 1);
 
-	bool EndOfLine => PeekToken() is EolToken || PeekToken() is null;
+	bool EndOfLine => PeekToken() is EolToken or null;
 
 	bool EndOfStatement => EndOfLine || (PeekToken() is Token t && t.Text is ":");
 
@@ -127,7 +127,7 @@ sealed class Parser
 		var current = Peek();
 		if (current?.Value is KeywordToken kt && kt.Keyword == kw)
 		{
-			ConsumeToken();
+			_ =ConsumeToken();
 			consumedToken = new(current.Position, kt);
 			return true;
 		}
@@ -155,11 +155,11 @@ sealed class Parser
 		{
 			var token = PeekToken();
 			if (token is StringToken or UnknownToken)
-				ConsumeToken();
+				_ =ConsumeToken();
 			return new((token as StringToken)?.Value ?? (token as UnknownToken)?.Content ?? "");
 		}
 
-		ConsumeToken(); // Consume keyword
+		_ =ConsumeToken(); // Consume keyword
 		return keywordType switch
 		{
 			KeywordType.LET => ParseLetStatementContents(startPos, true),
@@ -193,7 +193,7 @@ sealed class Parser
 
 		RemStatement CreateRemStatement(RemToken rt)
 		{
-			ConsumeToken();
+			_ = ConsumeToken();
 			return new(rt.Comment);
 		}
 
@@ -213,7 +213,7 @@ sealed class Parser
 		{
 			if (token is FloatToken ft)
 			{
-				ConsumeToken(); // Consume the FloatToken
+				_ = ConsumeToken(); // Consume the FloatToken
 				return new GotoStatement((int)ft.Value); // Implicit GOTO with line number
 			}
 			throw new ParseException("Invalid LET statement; expected variable name.", originalStartPos);
@@ -230,7 +230,7 @@ sealed class Parser
 		var variableTagged = TryParseVariableExpression();
 		if (variableTagged?.Value is not VarExpression varXNode)
 			throw new ParseException("Expected variable for LET statement.", variableTagged?.Position ?? originalStartPos);
-		ConsumeToken<EqualsToken>();
+		_ =ConsumeToken<EqualsToken>();
 		var expressionTagged = ParseExpression();
 		return new(varXNode.Value, expressionTagged.Value);
 	}
@@ -280,9 +280,9 @@ sealed class Parser
 	}
 	IEnumerable<Expression> ConsumeCommaSeparatedExpressions()
 	{
-		ConsumeToken<LParenToken>();
+		_ = ConsumeToken<LParenToken>();
 		var expressions = PeekToken() is not RParenToken ? [.. ParseCommaSeparatedExpressions()] : Enumerable.Empty<Expression>();
-		ConsumeToken<RParenToken>();
+		_ = ConsumeToken<RParenToken>();
 		return expressions;
 	}
 
@@ -303,7 +303,7 @@ sealed class Parser
 	{
 		var loopVarToken = ConsumeToken<VarNameToken>();
 		VarName loopVar = new(loopVarToken.Value);
-		ConsumeToken<EqualsToken>();
+		_ = ConsumeToken<EqualsToken>();
 		var initial = ParseExpression().Value;
 		if (!TryConsumeKeyword(KeywordType.TO, out _))
 			throw new ParseException("Expected TO in FOR statement.", CurrentSourcePosition());
@@ -319,7 +319,7 @@ sealed class Parser
 		List<VarName> vars = [];
 		while (PeekToken() is VarNameToken vnt)
 		{
-			ConsumeToken();
+			_ =ConsumeToken();
 			vars.Add(new(vnt));
 			if (!TryConsumeSpecificSymbol(",", out _)) break;
 		}
@@ -332,10 +332,9 @@ sealed class Parser
 		{
 			do
 			{
-				if (TryParseVariableExpression().Value is VarExpression { Value: Var var })
-					yield return var;
-				else
-					throw new ParseException("Invalid variable in READ.", CurrentSourcePosition());
+				yield return TryParseVariableExpression().Value is VarExpression { Value: Var var }
+					? var
+					: throw new ParseException("Invalid variable in READ.", CurrentSourcePosition());
 			}
 			while (TryConsumeSpecificSymbol(",", out _));
 		}
@@ -349,7 +348,7 @@ sealed class Parser
 		var dataContentToken = PeekToken();
 		if (dataContentToken is DataContentToken dct)
 		{
-			ConsumeToken(); // Consume the DataContentToken
+			_ =ConsumeToken(); // Consume the DataContentToken
 			return new(dct.RawContent);
 		}
 		// If no DataContentToken follows DATA, it means DATA statement is empty or there's a tokenizer issue.
@@ -368,7 +367,7 @@ sealed class Parser
 		string? prompt = null;
 		if (PeekToken() is StringToken st)
 		{
-			ConsumeToken();
+			_ =ConsumeToken();
 			prompt = st.Value;
 			if (!TryConsumeSpecificSymbol(";", out _) && !TryConsumeSpecificSymbol(",", out _))
 				throw new ParseException("Expected ; or , after INPUT prompt String.", CurrentSourcePosition());
@@ -378,10 +377,9 @@ sealed class Parser
 		{
 			do
 			{
-				if (TryParseVariableExpression().Value is VarExpression { Value: Var var })
-					yield return var;
-				else
-					throw new ParseException("Invalid variable in INPUT.", CurrentSourcePosition());
+				yield return TryParseVariableExpression().Value is VarExpression { Value: Var var }
+					? var
+					: throw new ParseException("Invalid variable in INPUT.", CurrentSourcePosition());
 			}
 			while (TryConsumeSpecificSymbol(",", out _));
 		}		
@@ -393,7 +391,7 @@ sealed class Parser
 		int? label = null;
 		if (PeekToken() is FloatToken ft) // Optional label
 		{
-			ConsumeToken();
+			_ = ConsumeToken();
 			label = (int)ft.Value;
 		} 
 		return new(label);
@@ -437,7 +435,7 @@ sealed class Parser
 			int precedence = currentOp is null ? -1 : GetOperatorPrecedence(currentOp.Value);
 			if (currentOp is null || precedence < minPrecedence) break;
 
-			ConsumeToken();
+			_ = ConsumeToken();
 			int nextMinPrecedence = IsRightAssociative(currentOp.Value) ? precedence : precedence + 1;
 			var rhs = ParseExpression(nextMinPrecedence);
 			lhs = new(lhs.Position, new BinOpExpression(currentOp.Value, lhs.Value, rhs.Value));
@@ -450,7 +448,7 @@ sealed class Parser
 		var tokenTagged = Peek() ?? throw new ParseException("Unexpected end of expression.", CurrentSourcePosition());
 		if (tokenTagged.Value is OpToken opTok && (opTok.Op == BinOp.SubOp))
 		{
-			ConsumeToken();
+			_ =ConsumeToken();
 			var operand = ParseExpression(GetOperatorPrecedence(BinOp.SubOp, true));
 			return new(tokenTagged.Position, new MinusExpression(operand.Value));
 		}
@@ -467,7 +465,7 @@ sealed class Parser
 		var lhs = TryParseAtom();
 		while (PeekToken() is OpToken op && (op.Op == BinOp.PowOp))
 		{
-			ConsumeToken();
+			_ =ConsumeToken();
 			var rhs = ParseUnaryExpression();
 			lhs = new(lhs.Position, new BinOpExpression(BinOp.PowOp, lhs.Value, rhs.Value));
 		}
@@ -482,10 +480,10 @@ sealed class Parser
 
 		switch (token)
 		{
-			case FloatToken ft: ConsumeToken(); return new(pos, new LiteralExpression((float)ft.Value));
-			case StringToken st: ConsumeToken(); return new(pos, new LiteralExpression(st.Value));
+			case FloatToken ft: _ =ConsumeToken(); return new(pos, new LiteralExpression((float)ft.Value));
+			case StringToken st: _ =ConsumeToken(); return new(pos, new LiteralExpression(st.Value));
 			case LParenToken:
-				ConsumeToken(); var expr = ParseExpression(); ConsumeToken<RParenToken>();
+				_ = ConsumeToken(); var expr = ParseExpression(); _ = ConsumeToken<RParenToken>();
 				return new(pos, new ParenExpression(expr.Value));
 			case VarNameToken: return TryParseVariableExpression();
 			case BuiltinFuncToken: return TryParseBuiltinFunctionCall();
@@ -513,8 +511,9 @@ sealed class Parser
 
 	static int GetOperatorPrecedence(BinOp op, bool isUnary = false)
 	{
-		if (isUnary && op == BinOp.SubOp) return 7;
-		return op switch
+		return isUnary && op == BinOp.SubOp
+			? 7
+			: op switch
 		{
 			BinOp.OrOp => 0,
 			BinOp.AndOp => 1,

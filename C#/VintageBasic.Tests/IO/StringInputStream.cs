@@ -1,10 +1,11 @@
+// Ignore Spelling: Eof
+
 using VintageBasic.Runtime;
 
 namespace VintageBasic.Tests.IO;
 sealed class StringInputStream : IInputStream
 {
 	readonly Queue<string> _lines;
-	bool _eofReached;
 
 	public StringInputStream(IEnumerable<string> lines) => _lines = new(lines ?? []);
 
@@ -17,14 +18,8 @@ sealed class StringInputStream : IInputStream
 		}
 	}
 
-	public static StringInputStream FromStringWithNewlines(string input)
-	{
-		if (String.IsNullOrEmpty(input))
-		{
-			return new([]);
-		}
-		return new(input.Split(["\r\n", "\r", "\n"], StringSplitOptions.None));
-	}
+	public static StringInputStream FromStringWithNewlines(string input) =>
+		 String.IsNullOrEmpty(input) ? new([]) : new(input.Split(["\r\n", "\r", "\n"], StringSplitOptions.None));
 
 
 	public string? ReadLine()
@@ -33,7 +28,7 @@ sealed class StringInputStream : IInputStream
 		{
 			return _lines.Dequeue();
 		}
-		_eofReached = true;
+		IsEof = true;
 		return null;
 	}
 
@@ -45,15 +40,17 @@ sealed class StringInputStream : IInputStream
 			// More sophisticated checks might be needed if interactions with ReadLineAsync
 			// can change the EOF state in a more complex way (e.g. if ReadLineAsync could block
 			// and wait for more input to be added to the queue later, which is not the case here).
-			if (_lines.Count == 0) _eofReached = true;
-			return _eofReached;
+			if (_lines.Count == 0) field = true;
+			return field;
 		}
+
+		private set;
 	}
 
 	// Helper to simulate adding more input, useful for some test scenarios
 	public void AddLine(string line)
 	{
 		_lines.Enqueue(line);
-		_eofReached = false; // If we add lines, we are no longer at EOF
+		IsEof = false; // If we add lines, we are no longer at EOF
 	}
 }

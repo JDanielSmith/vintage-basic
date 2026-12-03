@@ -47,11 +47,9 @@ sealed class InputOutputManager(BasicState state)
 
 	public string ReadData()
 	{
-		if (_dataReadPointer >= _dataQueue.Count)
-		{
-			throw new OutOfDataError(lineNumber: _state.CurrentLineNumber);
-		}
-		return _dataQueue[_dataReadPointer++];
+		return _dataReadPointer >= _dataQueue.Count
+			? throw new OutOfDataError(lineNumber: _state.CurrentLineNumber)
+			: _dataQueue[_dataReadPointer++];
 	}
 
 	public void RestoreData(IEnumerable<string>? specificLineData = null)

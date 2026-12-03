@@ -1,6 +1,4 @@
 using System.Collections.Frozen;
-using VintageBasic.Runtime;
-using VintageBasic.Syntax;
 
 namespace VintageBasic.Parsing;
 

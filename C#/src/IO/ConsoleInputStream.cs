@@ -1,3 +1,5 @@
+// Ignore Spelling: Eof
+
 using VintageBasic.Runtime; // For IInputStream
 
 namespace VintageBasic.IO;

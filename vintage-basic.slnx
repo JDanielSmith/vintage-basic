@@ -7,6 +7,7 @@
     <File Path="examples/strings.bas" />
   </Folder>
   <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
     <File Path="README.md" />
   </Folder>
   <Project Path="C#/src/VintageBasic.csproj" />
